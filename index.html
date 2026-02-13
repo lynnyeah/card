@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine?</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffe4e1;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        #heartCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .container {
+            background: white;
+            padding: 60px;
+            border-radius: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            z-index: 5;
+            position: relative;
+            color: rgb(206, 43, 92);
+        }
+
+        img {
+            width: 300px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            margin-top: 20px;
+            height: 50px;
+        }
+
+        button {
+            padding: 12px 28px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+
+        #yesBtn { 
+            background-color: #4abe5d; 
+            color: white; 
+            position: relative; 
+            z-index: 6; 
+            transition: all 0.25s ease;
+        }
+        
+        #noBtn { 
+            background-color: #f44336; 
+            color: white; 
+            position: relative; 
+            transition: 0.2s ease-out;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="heartCanvas"></canvas>
+
+    <div class="container">
+        <img id="catImg" src="rea.jpg" alt="Cute image">
+        <h1 id="questionText">Will you be my Valentine?</h1>
+        
+        <div class="buttons">
+            <button id="yesBtn" onclick="celebrate()">Yes</button>
+            <button id="noBtn">No</button>
+        </div>
+    </div>
+
+    <script>
+        const container = document.querySelector('.container');
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const catImg = document.getElementById('catImg');
+        const questionText = document.getElementById('questionText');
+        const canvas = document.getElementById('heartCanvas');
+        const ctx = canvas.getContext('2d');
+
+        
+        let hoverCount = 0;
+        const noMessages = [
+            "Are you sure?",
+            "pleaseee",
+            "Don't do this to me",
+            "You're breaking my heart",
+            "I'm gonna cryyyyyyyyy"
+        ];
+
+        noBtn.addEventListener('mouseover', () => {
+            if (hoverCount < noMessages.length) {
+                noBtn.innerText = noMessages[hoverCount];
+                hoverCount++;
+            }
+
+            const containerRect = container.getBoundingClientRect();
+            const maxX = containerRect.width - noBtn.offsetWidth;
+            const maxY = containerRect.height - noBtn.offsetHeight;
+
+            const x = Math.random() * maxX;
+            const y = Math.random() * maxY;
+
+            noBtn.style.position = "absolute";
+            noBtn.style.left = x + "px";
+            noBtn.style.top = y + "px";
+
+        let currentSize = parseFloat(window.getComputedStyle(yesBtn).fontSize);
+        yesBtn.style.fontSize = (currentSize + 5) + "px";  
+        yesBtn.style.padding = "20px 44px"; 
+        });
+
+        
+        let hearts = [];
+        let animationActive = false;
+
+        function celebrate() {
+            noBtn.style.display = 'none';
+            yesBtn.style.display = 'none';
+            questionText.innerText = "YEHEYYYYYYYY!!!!!!!!!!!! 💕";
+            catImg.src = "bear_kilig.jpg";
+
+            if (!animationActive) {
+                initHearts();
+                animate();
+                animationActive = true;
+            }
+        }
+
+        function initHearts() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            hearts = [];
+            for (let i = 0; i < 50; i++) {
+                hearts.push({
+                    x: Math.random() * canvas.width,
+                    y: canvas.height + Math.random() * 100,
+                    size: Math.random() * 20 + 10,
+                    speed: Math.random() * 3 + 1,
+                    opacity: Math.random() * 0.5 + 0.5
+                });
+            }
+        }
+
+        function drawHeart(x, y, size, opacity) {
+            ctx.fillStyle = `rgba(255, 0, 102, ${opacity})`;
+
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.bezierCurveTo(x, y - 3, x - 5, y - 15, x - size, y - 15);
+            ctx.bezierCurveTo(x - size * 2, y - 15, x - size * 2, y + size / 2, x - size * 2, y + size / 2);
+            ctx.bezierCurveTo(x - size * 2, y + size, x - size, y + size * 1.5, x, y + size * 2.1);
+            ctx.bezierCurveTo(x + size, y + size * 1.5, x + size * 2, y + size, x + size * 2, y + size / 2);
+            ctx.bezierCurveTo(x + size * 2, y + size / 2, x + size * 2, y - 15, x + size, y - 15);
+            ctx.bezierCurveTo(x + 5, y - 15, x, y - 3, x, y);
+            ctx.fill();
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            hearts.forEach(h => {
+                h.y -= h.speed;
+                if (h.y < -50) h.y = canvas.height + 50;
+                drawHeart(h.x, h.y, h.size, h.opacity);
+            });
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+
+</body>
+</html>
